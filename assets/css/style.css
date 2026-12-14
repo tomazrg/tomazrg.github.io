@@ -1,10 +1,3 @@
-/* ════════════════════════════════════════════════════════════════════
-   Portfólio acadêmico — folha de estilos
-   "The Descent" — a macro → micro journey from satellite to genome.
-   Palette evokes remote sensing / NDVI: deep-space blue → cyan → veg green,
-   with a spectral (false-colour NIR) magenta accent.
-   ════════════════════════════════════════════════════════════════════ */
-
 :root {
   /* Surfaces — daylight field */
   --bg:        #f4f7f3;
