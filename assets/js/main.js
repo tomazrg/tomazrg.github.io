@@ -1,17 +1,10 @@
-/* ════════════════════════════════════════════════════════════════════
-   Portfólio acadêmico — interações e animações
-   Todo o conteúdo vem de /data/*.json, então o site é fácil de atualizar.
-   ════════════════════════════════════════════════════════════════════ */
-
-/* ✏️ CONFIGURAÇÃO PESSOAL — edite só este bloco ─────────────────────── */
+/* SETTINGS ─────────────────────────────────────────────────────────── */
 const SITE = {
-  // Formas como seu nome aparece na lista de autores dos artigos.
-  // Elas ficam em negrito, e artigos onde você é 1º autor sobem na lista.
+  // How my name appears in author lists (shown in bold; first-author papers are listed first).
   authorNames: ['Tomaz, R. G.', 'Tomáz, R. G.', 'Tomaz, R.', 'Tomáz, R.', 'R. G. Tomaz', 'R. G. Tomáz', 'Ricardo Gomes Tomáz', 'Ricardo Tomáz'],
-  // Frases do efeito "máquina de escrever" do topo.
-  // ATENÇÃO: cada frase fica entre aspas simples. Não use apóstrofo (') dentro delas.
+  // Typewriter phrases in the hero section (single quotes, no apostrophes inside).
   typedPhrases: ['to disease risk', 'to crop protection', 'to decisions in the field', 'to sustainable management', 'to applied science'],
-  // Idioma das datas: 'pt-BR' (português) ou 'en-US' (inglês).
+  // Date format.
   locale: 'en-US'
 };
 /* ─────────────────────────────────────────────────────────────────── */

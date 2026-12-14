@@ -1,25 +1,12 @@
-/* ════════════════════════════════════════════════════════════════════
-   Fundo animado — Epidemiologia (superfície de curvas)
-   Uma superfície de exposição–defasagem desenhada só com curvas:
-     • dezenas de linhas finas em perspectiva, formando um "tecido";
-     • ondas de defasagem que percorrem a superfície de trás para a frente;
-     • curvas principais com brilho e pulsos de luz correndo por elas;
-     • as curvas se erguem suavemente perto do cursor.
-   Sem textos, sem eixos.
-
-   COMO USAR: no index.html, logo DEPOIS da linha do main.js, adicione:
-     <script src="assets/js/fundo-epidemiologia.js"></script>
-   ════════════════════════════════════════════════════════════════════ */
-
-/* ✏️ CONFIGURAÇÃO ───────────────────────────────────────────────────── */
+/* SETTINGS ─────────────────────────────────────────────────────────── */
 const EPI = {
-  // Paleta das curvas (de trás para a frente da superfície)
+  // Curve palette (from the back to the front of the surface)
   colors: ['#3b6cff', '#22c1d6', '#4fd49a', '#b9dc4f', '#f5c542', '#f5973a', '#ef5a3a'],
-  lines: 38,          // quantidade de curvas finas (20–60)
-  pulses: 6,          // pulsos de luz correndo pelas curvas principais
-  speed: 1,           // velocidade geral (0.5 = mais lento, 2 = mais rápido)
-  mouse: true,        // curvas reagem ao cursor
-  // Trilho lateral: [escala, nome]
+  lines: 38,          // number of thin curves (20–60)
+  pulses: 6,          // light pulses running along the main curves
+  speed: 1,           // overall speed (0.5 = slower, 2 = faster)
+  mouse: true,        // curves react to the cursor
+  // Side rail: [scale, name]
   rail: [
   ['1000 km', 'Continent'],
   ['100 km',  'Region'],
@@ -42,12 +29,12 @@ function initHeroCanvas() {
 
   let w = 0, h = 0, dpr = 1, raf = null;
   let pulses = [];
-  const HERO_U = [0.22, 0.5, 0.78];                 // curvas principais (posição na superfície)
+  const HERO_U = [0.22, 0.5, 0.78];                 // main curves (position on the surface)
   const mouse = { x: -9999, y: -9999, sx: -9999, sy: -9999, k: 0 };
   const palette = EPI.colors.map(epiHex);
   const isDark = () => document.documentElement.getAttribute('data-theme') !== 'light';
 
-  /* brilho pré-renderizado */
+  /* pre-rendered glow */
   const glowCache = {};
   function glow(rgb) {
     const key = rgb.join(',');
@@ -78,10 +65,10 @@ function initHeroCanvas() {
     }));
   }
 
-  /* ── a superfície ───────────────────────────────────────────────── */
+  /* ── the surface ─────────────────────────────────────────────────── */
   const mobile = () => w < 760;
   function geom(u) {
-    // projeção oblíqua: curvas "de trás" ficam mais altas e deslocadas
+    // oblique projection: back curves sit higher and shifted
     return {
       x0: w * (mobile() ? -0.05 : 0.02) + u * w * 0.07,
       span: w * (mobile() ? 1.1 : 0.98) - w * 0.07,
@@ -89,12 +76,12 @@ function initHeroCanvas() {
       H: h * (mobile() ? 0.22 : 0.4) * (0.75 + 0.25 * u)
     };
   }
-  // altura normalizada da superfície no ponto x (0–1) da curva u, no tempo t
+  // normalized surface height at x (0–1) on curve u, at time t
   function surf(x, u, t) {
-    const wave = 0.5 + 0.5 * Math.sin(t * 0.55 - u * 5.2);           // onda de defasagem
+    const wave = 0.5 + 0.5 * Math.sin(t * 0.55 - u * 5.2);           // lag wave
     const swell = Math.sin(Math.PI * Math.min(1, Math.max(0, u * 0.9 + 0.08)));
     const A = (0.32 + 0.68 * wave) * (0.55 + 0.45 * swell);
-    const c = 0.32 + 0.42 * u + 0.05 * Math.sin(t * 0.21 + u * 2.4);  // pico se desloca com a defasagem
+    const c = 0.32 + 0.42 * u + 0.05 * Math.sin(t * 0.21 + u * 2.4);  // peak shifts with the lag
     const s = 0.085 + 0.05 * u;
     const main = Math.exp(-((x - c) ** 2) / (2 * s * s));
     const c2 = c + 0.2 + 0.03 * Math.sin(t * 0.33 + u * 3);
@@ -115,7 +102,7 @@ function initHeroCanvas() {
     const f = u * (palette.length - 1), i = Math.min(palette.length - 2, Math.floor(f)), k = f - i;
     return palette[i].map((v, j) => Math.round(v + (palette[i + 1][j] - v) * k));
   }
-  // transparência ao longo da curva: some nas pontas e fica discreta sob o texto
+  // opacity along the curve: fades at the ends and stays subtle behind the text
   function strokeFor(g, rgb, a) {
     const gr = ctx.createLinearGradient(g.x0, 0, g.x0 + g.span, 0);
     const c = rgb.join(',');
@@ -141,7 +128,7 @@ function initHeroCanvas() {
   function frame(ms) {
     const t = (ms / 1000) * EPI.speed;
     const dark = isDark();
-    // suaviza o cursor
+    // smooth cursor movement
     const target = mouse.x > -999 && EPI.mouse ? 1 : 0;
     mouse.k += (target - mouse.k) * 0.06;
     if (mouse.x > -999) { mouse.sx += (mouse.x - mouse.sx) * 0.12; mouse.sy += (mouse.y - mouse.sy) * 0.12; }
@@ -151,7 +138,7 @@ function initHeroCanvas() {
     ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
-    // 1) tecido de curvas finas (de trás para a frente)
+    // 1) mesh of thin curves (back to front)
     const N = EPI.lines;
     for (let k = 0; k < N; k++) {
       const u = k / (N - 1), g = geom(u), rgb = colorAt(u);
@@ -161,7 +148,7 @@ function initHeroCanvas() {
       ctx.stroke();
     }
 
-    // 2) curvas principais com brilho
+    // 2) main curves with glow
     for (const u of HERO_U) {
       const g = geom(u), rgb = colorAt(u);
       trace(u, t, g);
@@ -173,7 +160,7 @@ function initHeroCanvas() {
       ctx.lineWidth = 1.6; ctx.stroke();
     }
 
-    // 3) pulsos de luz correndo pelas curvas principais
+    // 3) light pulses running along the main curves
     for (const p of pulses) {
       if (!reduced) p.p += p.v / 60 * EPI.speed;
       if (p.p > 1.05) { p.p = -0.05; p.trail = []; p.v = 0.05 + Math.random() * 0.035; }
@@ -219,7 +206,7 @@ function initHeroCanvas() {
   }).observe(hero);
 }
 
-/* limpa o cenário herdado (piso quadriculado, linhas de varredura, ícones) */
+/* hides the original hero decorations (grid floor, scan lines, icons) */
 function epiApplyChrome() {
   const css = document.createElement('style');
   css.textContent = `

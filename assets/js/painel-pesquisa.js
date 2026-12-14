@@ -1,40 +1,31 @@
-/* ════════════════════════════════════════════════════════════════════
-   Painel "Research at a glance" — só dados reais
-     • calendário de contribuições do GitHub (últimos 12 meses)
-     • repositórios públicos por linguagem
-     • nuvem de palavras dos seus repositórios (tópicos, descrições e nomes)
-     • toolkit (de data/toolkit.json)
-
-   COMO USAR: no index.html, logo DEPOIS da linha do main.js, adicione:
-     <script src="assets/js/painel-pesquisa.js"></script>
-   ════════════════════════════════════════════════════════════════════ */
-
-/* ✏️ CONFIGURAÇÃO ───────────────────────────────────────────────────── */
+/* SETTINGS ─────────────────────────────────────────────────────────── */
 const PANEL = {
-  githubUser: 'tomazrg',   // seu usuário do GitHub
-  cloudWords: 45,          // quantas palavras na nuvem
-  // palavras que você NÃO quer na nuvem (minúsculas)
+  githubUser: 'tomazrg',   // GitHub username
+  cloudWords: 45,          // number of words in the cloud
+  // words to exclude from the cloud (lowercase)
   ignoreWords: ['tomazrg'],
-  // palavras extras com peso, ex.: { 'epidemiology': 5 }
+  // extra weighted words, e.g. { 'epidemiology': 5 }
   extraWords: {},
-  cacheHours: 6            // guarda os dados do GitHub por 6 h (evita limite da API)
+  cacheHours: 6            // cache GitHub data for 6 h (avoids API rate limits)
 };
 /* ─────────────────────────────────────────────────────────────────── */
 
-// Substitui os gráficos originais (radar + barras de habilidades)
+// Replaces the original charts (radar + skill bars)
 async function initCharts() {
   panelStyles();
-  window.__charts = {};          // o main.js não mexe mais nas cores destes gráficos
+  window.__charts = {};          // main.js no longer recolors these charts
   window.__panelCharts = {};
   await Promise.allSettled([panelGithub(), panelToolkit()]);
   document.getElementById('theme-toggle')?.addEventListener('click', () => setTimeout(panelRetheme, 30));
 }
 
-/* ── Nuvem de palavras dos repositórios ──────────────────────────── */
+/* ── Repository word cloud ───────────────────────────────────────── */
+// common words ignored by the cloud
 const PANEL_STOP = new Set(('the and for with from this that these those using used use into via of in on to an a is are be by as at or its it our my your we i ' +
   'repo repos repository repositories github io page pages site website web code codes file files script scripts paper papers supplementary material ' +
   'readme project projects package packages example examples data dataset test tests new main version tool tools how what when which also can ' +
   'does do did due off pay under over low high based approach via per than all any each both such well more most other only very ' +
+  // common Portuguese words, in case a repository description is in Portuguese
   'de da do das dos e em para com uma um os as no na nos nas por que se ao aos sobre entre mais').split(' '));
 const PANEL_CASE = { dlnm: 'DLNM', bls: 'BLS', era5: 'ERA5', vpd: 'VPD', uav: 'UAV', cran: 'CRAN', gam: 'GAM', glmm: 'GLMM', ai: 'AI', ml: 'ML',
   ndvi: 'NDVI', yolo: 'YOLO', api: 'API', r: 'R', epiexposure: 'EpiExposure', r4pde: 'r4pde', ggplot2: 'ggplot2',
@@ -55,7 +46,7 @@ function panelCloud(repos) {
   own.forEach(r => {
     const topics = (r.topics || []).map(t => t.replace(/-/g, ' '));
     const inTopic = new Set(topics.flatMap(t => t.split(' ')));
-    topics.forEach(t => add(t, 3));                                        // tópicos (expressões) pesam mais
+    topics.forEach(t => add(t, 3));                                        // topics (phrases) weigh more
     r.name.split(/[-_.]+/).forEach(w => { if (!inTopic.has(w.toLowerCase())) add(w, 2); });
     words(r.description).forEach(w => { if (!inTopic.has(w.toLowerCase())) add(w, 1); });
   });
@@ -84,7 +75,7 @@ function panelCloudLayout(el) {
     const fs = size(v);
     ctx.font = `${i < 3 ? 800 : 700} ${fs}px Inter, sans-serif`;
     const bw = ctx.measureText(label).width + 6, bh = fs * 1.08;
-    for (let t = 0; t < 900; t += 0.35) {          // espiral de Arquimedes a partir do centro
+    for (let t = 0; t < 900; t += 0.35) {          // Archimedean spiral from the center
       const r = 3.2 * t;
       const x = W / 2 + r * Math.cos(t) * 1.6 - bw / 2;
       const y = H / 2 + r * Math.sin(t) * 0.75 - bh / 2;
@@ -101,7 +92,7 @@ function panelCloudLayout(el) {
   requestAnimationFrame(() => el.querySelectorAll('.wc-word').forEach(s => s.classList.add('in')));
 }
 
-/* ── GitHub: calendário + linguagens ─────────────────────────────── */
+/* ── GitHub: calendar + languages ────────────────────────────────── */
 async function panelGithub() {
   const cal = document.getElementById('gh-calendar');
   const statsEl = document.getElementById('gh-stats');
@@ -113,7 +104,7 @@ async function panelGithub() {
   ]);
 
   const stats = [];
-  // Calendário
+  // Calendar
   if (contrib.status === 'fulfilled' && cal) {
     const days = contrib.value.contributions || [];
     cal.innerHTML = panelCalendar(days);
@@ -129,7 +120,7 @@ async function panelGithub() {
       <a href="https://github.com/${user}" target="_blank" rel="noopener">github.com/${user}</a>.</p>`;
   }
 
-  // Linguagens
+  // Languages
   const langCanvas = document.getElementById('chart-langs');
   if (repos.status === 'fulfilled' && Array.isArray(repos.value)) {
     panelCloud(repos.value);
@@ -168,10 +159,10 @@ async function panelGithub() {
 function panelCalendar(days) {
   if (!days.length) return '<p class="loading">No contributions found.</p>';
   const first = new Date(days[0].date + 'T00:00:00');
-  const pad = first.getDay();                         // começa no domingo, como no GitHub
+  const pad = first.getDay();                         // weeks start on Sunday, as on GitHub
   const cells = Array(pad).fill(null).concat(days);
   const weeks = Math.ceil(cells.length / 7);
-  // rótulos dos meses: marca a semana em que um novo mês começa
+  // month labels: mark the week where a new month starts
   let months = '', last = -1;
   for (let w = 0; w < weeks; w++) {
     const d = cells.slice(w * 7, w * 7 + 7).find(Boolean);
@@ -196,7 +187,7 @@ function panelStreaks(days) {
   let current = 0;
   for (let i = days.length - 1; i >= 0; i--) {
     if (days[i].count > 0) current++;
-    else if (i === days.length - 1) continue;          // hoje ainda pode estar vazio
+    else if (i === days.length - 1) continue;          // today may still be empty
     else break;
   }
   return { longest, current };
@@ -216,7 +207,7 @@ const PANEL_LANG_COLORS = {
 };
 function panelLangColor(l) { return PANEL_LANG_COLORS[l] || '#8b949e'; }
 
-/* busca com cache no navegador */
+/* fetch with browser cache */
 async function panelFetch(url, key) {
   const k = `panel:${PANEL.githubUser}:${key}`;
   try {
@@ -252,7 +243,7 @@ async function panelToolkit() {
   }
 }
 
-/* ── tema claro/escuro ───────────────────────────────────────────── */
+/* ── light/dark theme ────────────────────────────────────────────── */
 function panelRetheme() {
   const c = chartColors();
   Object.values(window.__panelCharts || {}).forEach(ch => {
@@ -261,7 +252,7 @@ function panelRetheme() {
   });
 }
 
-/* ── estilos do painel ───────────────────────────────────────────── */
+/* ── panel styles ────────────────────────────────────────────────── */
 function panelStyles() {
   if (document.getElementById('panel-css')) return;
   const s = document.createElement('style');

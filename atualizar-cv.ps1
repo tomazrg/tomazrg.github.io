@@ -1,12 +1,3 @@
-# ============================================================
-#  atualizar-cv.ps1  —  converte seu CV do Word (.docx) para o
-#  PDF que o site usa (assets/CV.pdf) e, se quiser, publica.
-#  Requer Microsoft Word instalado (Windows).
-#
-#  Uso:
-#    ./atualizar-cv.ps1 "C:\caminho\Meu_CV.docx"
-#    ./atualizar-cv.ps1 "C:\caminho\Meu_CV.docx" -Publicar
-# ============================================================
 param(
     [Parameter(Mandatory = $true)][string]$CaminhoDocx,
     [switch]$Publicar

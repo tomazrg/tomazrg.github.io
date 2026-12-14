@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# ============================================================
-#  publicar.sh  —  atualiza o site com um comando (Mac / Linux)
-#  Uso:  ./publicar.sh "o que eu mudei"
-# ============================================================
 set -e
 cd "$(dirname "$0")"
 MSG="${1:-Atualiza conteúdo do site}"

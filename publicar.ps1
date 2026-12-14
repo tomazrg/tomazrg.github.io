@@ -1,7 +1,3 @@
-# ============================================================
-#  publicar.ps1  —  atualiza o site com um clique (Windows)
-#  Uso:  ./publicar.ps1 "o que eu mudei"
-# ============================================================
 param(
     [string]$Mensagem = "Atualiza conteúdo do site"
 )
